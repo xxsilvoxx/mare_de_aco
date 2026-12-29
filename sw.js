@@ -1,33 +1,38 @@
-// Apenas arquivos estáticos desta distribuição. Nunca guarda páginas de login,
-// requisições externas, cookies, perfis, URLs com parâmetros ou APIs.
+// O escopo da publicação é a pasta do jogo (inclusive no GitHub Pages).
+// Sem recarregar a partida em andamento. Uma nova abertura usa o novo índice.
 const prefixo = "mare-aco-duas-eras-",
-  atual = prefixo + "c56dcc38529b";
-const locais = ["./","index.html","icone.png","manifest.webmanifest","classica.html","classica-extra.html","orbita.html","orbita-extra.html"].map((s) => new URL(s, self.registration.scope).href);
+  atual = prefixo + "989512d3ef34";
+const locais = ["./","index.html","icone.png","manifest.webmanifest","classica.html","classica-extra.html","orbita.html","orbita-extra.html","queda.html"].map((f) => new URL(f, self.registration.scope).href);
 self.addEventListener("install", (e) =>
   e.waitUntil(
     (async () => {
-      const cache = await caches.open(atual);
+      const c = await caches.open(atual);
       for (const url of locais) {
-        const resp = await fetch(url, { cache: "reload", redirect: "error" });
-        if (!resp.ok || resp.type !== "basic") throw Error("Arquivo indisponível");
-        if (!/no-store|private/i.test(resp.headers.get("cache-control") || "")) await cache.put(url, resp);
+        const r = await fetch(url, { cache: "reload", redirect: "error" });
+        if (!r.ok || r.type !== "basic") throw Error("Arquivo indisponível");
+        if (!/no-store|private/i.test(r.headers.get("cache-control") || "")) await c.put(url, r);
       }
+      await self.skipWaiting();
     })(),
   ),
 );
 self.addEventListener("activate", (e) =>
   e.waitUntil(
     (async () => {
-      for (const key of await caches.keys())
-        if (key.startsWith(prefixo) && key !== atual) await caches.delete(key);
+      for (const k of await caches.keys()) if (k.startsWith(prefixo) && k !== atual) await caches.delete(k);
       await self.clients.claim();
     })(),
   ),
 );
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  const url = e.request.url;
-  if (!locais.includes(url)) return;
+  // O modo, o perfil e o número da fase viajam depois de # no endereço.
+  // Só o arquivo antes de # faz parte da chave de leitura do cache.
+  const destino = new URL(e.request.url);
+  destino.hash = "";
+  if (destino.search === "?v=4" && destino.pathname === new URL(self.registration.scope).pathname)
+    destino.search = "";
+  const url = destino.href;
+  if (e.request.method !== "GET" || !locais.includes(url)) return;
   e.respondWith(
     (async () => {
       const c = await caches.open(atual);
