@@ -1,7 +1,7 @@
 // O escopo da publicação é a pasta do jogo (inclusive no GitHub Pages).
 // Sem recarregar a partida em andamento. Uma nova abertura usa o novo índice.
 const prefixo = "mare-aco-duas-eras-",
-  atual = prefixo + "dd9194d0b29b";
+  atual = prefixo + "b10d4b2606d3";
 const locais = ["./","index.html","icone.png","manifest.webmanifest","classica.html","classica-extra.html","orbita.html","orbita-extra.html","queda.html","cerco.html"].map((f) => new URL(f, self.registration.scope).href);
 self.addEventListener("install", (e) =>
   e.waitUntil(
@@ -29,7 +29,7 @@ self.addEventListener("fetch", (e) => {
   // Só o arquivo antes de # faz parte da chave de leitura do cache.
   const destino = new URL(e.request.url);
   destino.hash = "";
-  if (destino.search === "?v=5" && destino.pathname === new URL(self.registration.scope).pathname)
+  if (["?v=5","?v=51"].includes(destino.search) && destino.pathname === new URL(self.registration.scope).pathname)
     destino.search = "";
   const url = destino.href;
   if (e.request.method !== "GET" || !locais.includes(url)) return;
